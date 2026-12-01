@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
-    paths: ['app.zip', '.github/workflows/build.yml']
+    paths: ['*.zip', '.github/workflows/build.yml']
 
 permissions:
   contents: write
@@ -15,11 +15,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Descomprimir app.zip
+      - name: Descomprimir el zip del proyecto
         run: |
-          test -f app.zip || { echo "Falta app.zip en la raiz del repositorio"; exit 1; }
-          mkdir -p proj
-          unzip -o app.zip -d proj
+          Z=$(ls -1 *.zip 2>/dev/null | head -n 1)
+          if [ -z "$Z" ]; then echo "No hay ningun archivo .zip en la raiz del repositorio. Sube lite_app.zip (Add file > Upload files) y vuelve a ejecutar."; ls -la; exit 1; fi
+          echo "Usando $Z"
+          mkdir -p tmpzip proj
+          unzip -o "$Z" -d tmpzip
+          P=$(find tmpzip -maxdepth 3 -name package.json -not -path "*/node_modules/*" | head -n 1)
+          if [ -z "$P" ]; then echo "El zip no contiene package.json"; exit 1; fi
+          cp -r "$(dirname "$P")"/. proj/
+          ls -la proj
 
       - name: Comprobar secrets de firma
         env:
