@@ -47,7 +47,8 @@ jobs:
         working-directory: proj
         run: |
           npm install --legacy-peer-deps
-          npm run build
+          npx esbuild src/app.js --bundle --minify --target=chrome51 --outfile=www/app.bundle.js || npx esbuild src/app.js --bundle --minify --target=es2015 --outfile=www/app.bundle.js
+          cp node_modules/leaflet/dist/leaflet.css www/leaflet.css
           test -f www/app.bundle.js
 
       - name: Crear proyecto Android
